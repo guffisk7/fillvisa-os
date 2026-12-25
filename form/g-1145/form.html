@@ -4,6 +4,7 @@
 <head>
    <!-- Required meta tags -->
    <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
    <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-   <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+   <link rel="manifest" href="../../site.webmanifest" />
    <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
    <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
    <!-- Custom CSS -->
-   <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+   <link rel="stylesheet" href="../../assets/css/custom.css">
 
    <style>
       .g1145-preview-frame {
@@ -252,9 +253,6 @@
                   <div class="mb-3 d-none">
                      <h6 class="text-uppercase text-muted px-3">Preview & Download</h6>
                      <ul class="nav flex-column">
-                        <li class="nav-item">
-                           <a class="nav-link" href="automate.html">Automate</a>
-                        </li>
                      </ul>
                   </div>
                </div>
@@ -385,7 +383,7 @@
                   <!-- Submit and Next Button -->
                   <div class="cta-buttons mt-4 row justify-content-center">
                      <div class="col-8 col-md-auto mb-2 mb-md-0">
-                        <button class="btn btn-primary" onclick="submitForm()">Submit</button>
+                        <button class="btn btn-primary" onclick="submitForm()">Check this section</button>
                      </div>
                   </div>
 
@@ -735,6 +733,10 @@
    <!-- Theme JS -->
    <script src="../../assets/js/theme.min.js"></script>
    <script src="../../assets/js/utils.js"></script>
+   <script src="../../assets/js/form-editions.js"></script>
+   <script src="../../assets/js/data-vault.js"></script>
+   <script src="../../assets/js/answer-reuse.js"></script>
+   <script src="../../assets/js/form-companion.js"></script>
    <script>
       window.FillvisaSimpleCitizenConfig = {
          form: "g-1145",
@@ -925,13 +927,13 @@
 
          // If any errors, block submission
          if (errors.length > 0) {
-            alert("Please fix the following issues:\n\n" + errors.join("\n"));
+            FillvisaUI.notify("Please fix the following issues:\n\n" + errors.join("\n"));
             return;
          }
 
          // Form is correct
          localStorage.setItem("g1145Valid", "true");
-         alert("✅ Form validated successfully.");
+         FillvisaUI.notify("✅ Form validated successfully.");
          updateGeneratePdfButton();
       }
    </script>
@@ -950,7 +952,6 @@
          }
 
          const isValid = localStorage.getItem("g1145Valid") === "true";
-         console.log("g1145Valid:", isValid);
 
          if (isValid) {
             const btn = document.createElement("button");
@@ -960,7 +961,7 @@
             btn.id = "generatePdfBtn";
 
             btn.addEventListener("click", () => {
-               //alert("📄 Generating your filled PDF...");
+               //FillvisaUI.notify("📄 Generating your filled PDF...");
                // Call your generatePDF() function here
                fillForm();
             });
@@ -975,7 +976,6 @@
                   body: "You finished the G-1145 form in Fillvisa. If you want guided filing support, SimpleCitizen packages include attorney review through their platform."
                }
             });
-            console.log("✅ PDF button rendered");
 
          }
       }
@@ -984,8 +984,8 @@
    </script>
 
    <!-- ✅ Official build -->
-   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-   <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+   <script src="../../assets/libs/pdf-lib/pdf-lib.min.js"></script>
+   <script src="../../assets/js/pdf-engine.js"></script>
 
    <!-- <script src="../../assets/js/donate-flow.js"></script> -->
    <script src="../../assets/js/catchError.js"></script>
@@ -1101,7 +1101,7 @@
 
       function downloadG1145PreviewedPdf() {
          if (!g1145PreviewPdfBytes) {
-            alert("Please preview the PDF before downloading.");
+            FillvisaUI.notify("Please preview the PDF before downloading.");
             return;
          }
 
@@ -1167,7 +1167,7 @@
 
                //const formUrl = "g1145 original.pdf";
 
-               const existingPdfBytes = await fetch(formUrl).then(res => res.arrayBuffer());
+               const existingPdfBytes = await FillvisaPdf.loadTemplate(formUrl);
 
                // 2️⃣ Load it into pdf-lib
                const pdfDoc = await PDFDocument.load(existingPdfBytes);
@@ -1176,10 +1176,9 @@
                const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
                // 4️⃣ Access the AcroForm
-               const form = pdfDoc.getForm();
+               const form = await FillvisaPdf.wrapForm(pdfDoc, "g-1145");
 
                // 5️⃣ (Optional) See all field names for mapping
-               console.log("All field names:", form.getFields().map(f => f.getName()));
 
                // 6️⃣ Retrieve saved data (from localStorage or elsewhere)
                const formData = JSON.parse(localStorage.getItem("g1145") || "{}");
@@ -1215,10 +1214,9 @@
                });
 
                // 9️⃣ Save and preview the PDF
-               const pdfBytes = await pdfDoc.save();
+               const pdfBytes = await FillvisaPdf.finish(pdfDoc, form);
                showG1145PdfPreview(pdfBytes);
 
-               console.log("✅ Editable G-1145 PDF preview generated successfully");
 
                // ── Signal success ─────────────────────────────────────────────────
                setG1145PreviewButtonReady();

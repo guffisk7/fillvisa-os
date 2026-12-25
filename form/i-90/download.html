@@ -4,6 +4,7 @@
 <head>
    <!-- Required meta tags -->
    <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
    <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-   <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+   <link rel="manifest" href="../../site.webmanifest" />
    <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
    <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
    <!-- Custom CSS -->
-   <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+   <link rel="stylesheet" href="../../assets/css/custom.css">
 
    <style>
       .i90-preview-frame {
@@ -687,6 +688,10 @@
    <!-- Theme JS -->
    <script src="../../assets/js/theme.min.js"></script>
    <script src="../../assets/js/utils.js"></script>
+   <script src="../../assets/js/form-editions.js"></script>
+   <script src="../../assets/js/data-vault.js"></script>
+   <script src="../../assets/js/answer-reuse.js"></script>
+   <script src="../../assets/js/form-companion.js"></script>
    <!-- <script src="../../assets/js/donate-flow.js"></script> -->
    <script>
       window.FillvisaSimpleCitizenConfig = {
@@ -706,8 +711,6 @@
    <script src="../../assets/js/vendors/swiper.js"></script>
    <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
    <script src="../../assets/js/vendors/scrollcue.js"></script>
-   <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-   <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
 
@@ -833,7 +836,7 @@
             if (status !== "true") {
                const { label, href } = validationMap[key];
                const item = document.createElement("p");
-               item.innerHTML = `❌ You need to complete and submit <a href="${href}">${label}</a>.`;
+               item.innerHTML = `❌ Finish and check <a href="${href}">${label}</a>.`;
                container.appendChild(item);
                incompletePages.push(label);
             }
@@ -866,11 +869,10 @@
 
             btn.addEventListener("click", () => {
                // You’ll define this async function later
-               console.log("📄 Generating PDF...");
                if (typeof fillForm === "function") {
                   fillForm();
                } else {
-                  alert("⚠️ fillForm() not defined yet.");
+                  FillvisaUI.notify("⚠️ fillForm() not defined yet.");
                }
             });
 
@@ -898,7 +900,6 @@
                body: "You made it through the form. Fillvisa is a one-person project, and a coffee helps me keep it free for people doing this under pressure."
             });
 
-            console.log("✅ PDF button rendered");
 
          }
       });
@@ -906,8 +907,8 @@
 
 
    <!-- ✅ Official build -->
-   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-   <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+   <script src="../../assets/libs/pdf-lib/pdf-lib.min.js"></script>
+   <script src="../../assets/js/pdf-engine.js"></script>
 
    <script src="../../assets/js/catchError.js"></script>
 
@@ -995,7 +996,7 @@
 
       function downloadI90PreviewedPdf() {
          if (!i90PreviewPdfBytes) {
-            alert("Please preview your PDF before downloading.");
+            FillvisaUI.notify("Please preview your PDF before downloading.");
             return;
          }
 
@@ -1063,10 +1064,7 @@
             const formUrl = "fillvisa_i90_acro.pdf";
 
 
-            const existingPdfBytes = await fetch(
-               `${formUrl}?v=${Date.now()}`,
-               { cache: "no-store" }
-               ).then(res => res.arrayBuffer());
+            const existingPdfBytes = await FillvisaPdf.loadTemplate(formUrl);
 
             // 2️⃣ Load it into pdf-lib
             const pdfDoc = await PDFDocument.load(existingPdfBytes);
@@ -1075,7 +1073,7 @@
             const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
             // 4️⃣ Access the AcroForm
-            const form = pdfDoc.getForm();
+            const form = await FillvisaPdf.wrapForm(pdfDoc, "i-90");
 
             // Access each saved part separately
             const i90Data_1 = JSON.parse(localStorage.getItem("i90-1") || "{}");
@@ -1097,15 +1095,6 @@
             const hasInterpreterInfo = hasStoredData(i90Data_6);
             const hasPreparerInfo = hasStoredData(i90Data_7);
 
-            console.log("✅ Loaded all localStorage data:", {
-               i90Data_1,
-               i90Data_2,
-               i90Data_3,
-               i90Data_4,
-               i90Data_5,
-               i90Data_6,
-               i90Data_7
-            });
 
             // Put the formData JSON inside PDF field "meta_formdata"
             const metaField = form.getTextField("meta_formdata");
@@ -1199,7 +1188,7 @@
                   .physical_province);
                if (i90Data_1.physical_postal_code) form.getTextField("physical_postal_code").setText(i90Data_1
                   .physical_postal_code);
-               if (i90Data_1.physical_country) form.getTextField("physical_country").setText(i90Data_1.mailing_country);
+               if (i90Data_1.physical_country) form.getTextField("physical_country").setText(i90Data_1.physical_country);
 
 
             }
@@ -1265,10 +1254,9 @@
                   form.getCheckBox("reason_2g1").check();
                } else if (i90Data_2.reason_2g2) {
                   form.getCheckBox("reason_2g2").check();
-               } else if (i90Data_2.reason_2h1) {
+               } else if (i90Data_2.reason_2h1 || i90Data_2.reason_2h1_a) {
+                  // 2.h.1.a is the port of entry that belongs to 2.h.1, not a separate reason.
                   form.getCheckBox("reason_2h1").check();
-               } else if (i90Data_2.reason_2h1_a) {
-                  //form.getCheckBox("reason_2h1").check();
                   form.getTextField("reason_2h1_a_city").setText(i90Data_2.reason_2h1_a_city);
                } else if (i90Data_2.reason_2h2) {
                   form.getCheckBox("reason_2h2").check();
@@ -1292,6 +1280,8 @@
                   form.getCheckBox("reason_3c").check();
                } else if (i90Data_2.reason_3d) {
                   form.getCheckBox("reason_3d").check();
+               } else if (i90Data_2.reason_3e) {
+                  form.getCheckBox("reason_3e").check();
                }
 
             }
@@ -1367,7 +1357,6 @@
                   // Check if this field exists in the PDF
                   try {
                      form.getCheckBox(fieldName).check();
-                     console.log(`Checked ${fieldName}`);
                   } catch (err) {
                      console.warn(`⚠️ Field not found in PDF: ${fieldName}`);
                   }
@@ -1406,7 +1395,6 @@
                const fieldName = `eye_color_${selectedColor}`;
                try {
                   form.getCheckBox(fieldName).check();
-                  console.log(`Checked ${fieldName}`);
                } catch (err) {
                   console.warn(`⚠️ Field not found: ${fieldName}`);
                }
@@ -1434,7 +1422,6 @@
                if (pdfFieldSuffix) {
                   try {
                      form.getCheckBox(`hair_color_${pdfFieldSuffix}`).check();
-                     console.log(`✅ Checked hair_color_${pdfFieldSuffix}`);
                   } catch (err) {
                      console.warn(`⚠️ Field not found in PDF: hair_color_${pdfFieldSuffix}`);
                   }
@@ -1757,34 +1744,11 @@
 
             // Helper Function
             function fillAdditionalInfo(form, pageNo, partNo, itemNo, description) {
-               let filled = false;
-
-               for (let i = 1; i <= 5; i++) {
-                  const pgField = form.getTextField(`additional_info_pgno_${i}`);
-                  const ptField = form.getTextField(`additional_info_ptno_${i}`);
-                  const itField = form.getTextField(`additional_info_itno_${i}`);
-                  const descField = form.getTextField(`additional_info_description_${i}`);
-
-                  const existingDesc = descField.getText() ?.trim();
-                  if (!existingDesc) {
-                     pgField.setText(String(pageNo));
-                     ptField.setText(String(partNo));
-                     itField.setText(String(itemNo));
-                     descField.setText(description);
-                     console.log(`Filled section ${i} in Part 8`);
-                     filled = true;
-                     break;
-                  }
-               }
-
-               if (filled) {
-                  form.getTextField("additional_info_lastname").setText(i90Data_1.family_name);
-                  form.getTextField("additional_info_givenname").setText(i90Data_1.given_name);
-
-                  console.log("✅ Preparer contact details filled.");
-               } else {
-                  console.warn("⚠️ No empty sections left in Part 8!");
-               }
+               if (!form.addInfo(pageNo, partNo, itemNo, description)) return;
+               form.getTextField("additional_info_lastname").setText(i90Data_1.family_name);
+               form.getTextField("additional_info_givenname").setText(i90Data_1.given_name);
+               form.getTextField("additional_info_middlename").setText(i90Data_1.middle_name);
+               form.getTextField("additional_info_anumber").setText(i90Data_1.a_number);
             }
 
 
@@ -1799,10 +1763,9 @@
             });
 
             // 9️⃣ Save and trigger download (fields remain editable)
-            const pdfBytes = await pdfDoc.save();
+            const pdfBytes = await FillvisaPdf.finish(pdfDoc, form);
             showI90PdfPreview(pdfBytes);
 
-            console.log("✅ Editable I-90 PDF generated successfully");
 
             // ── Signal success ─────────────────────────────────────────────────
             setI90PreviewButtonReady();

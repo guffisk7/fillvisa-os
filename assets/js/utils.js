@@ -186,3 +186,32 @@ function clearVisaData(prefix) {
 function hasSavedVisaData(prefix) {
   return Object.keys(localStorage).some(key => key.startsWith(prefix));
 }
+
+
+/**
+ * Opened straight from the unzipped folder, a link to "form/" shows a list of
+ * files instead of the page. Send those links to index.html.
+ */
+if (window.location.protocol === "file:") {
+  document.addEventListener("click", event => {
+    const link = event.target.closest && event.target.closest("a[href]");
+    if (!link || link.protocol !== "file:" || !link.pathname.endsWith("/")) return;
+    event.preventDefault();
+    window.location.href = `${link.href.split(/[?#]/)[0]}index.html${link.hash}`;
+  });
+}
+
+/** Keeps the form being filled available without a connection. */
+if ("serviceWorker" in navigator && window.isSecureContext && /^https?:$/.test(window.location.protocol) && fillvisaOsUtilsScriptUrl) {
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register(new URL("../../sw.js", fillvisaOsUtilsScriptUrl).href);
+      const form = (window.location.pathname.match(/\/form\/([^/]+)\//) || [])[1];
+      if (!form) return;
+      const registration = await navigator.serviceWorker.ready;
+      registration.active.postMessage({ type: "store-form", form });
+    } catch (error) {
+      console.warn("Offline copy is not available:", error);
+    }
+  });
+}

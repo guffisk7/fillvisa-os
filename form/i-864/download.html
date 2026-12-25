@@ -3,13 +3,14 @@
 
 <head>
    <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
    <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-   <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+   <link rel="manifest" href="../../site.webmanifest" />
    <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
    <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -22,7 +23,7 @@
    <link rel="stylesheet" href="../../assets/libs/scrollcue/scrollCue.css" />
    <link rel="stylesheet" href="../../assets/fonts/css/boxicons.min.css" />
    <link rel="stylesheet" href="../../assets/css/theme.min.css">
-   <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+   <link rel="stylesheet" href="../../assets/css/custom.css">
 
    <style>
       .i864-preview-frame {
@@ -594,14 +595,16 @@
    <script src="../../assets/libs/headhesive/dist/headhesive.min.js"></script>
    <script src="../../assets/js/theme.min.js"></script>
    <script src="../../assets/js/utils.js"></script>
+   <script src="../../assets/js/form-editions.js"></script>
+   <script src="../../assets/js/data-vault.js"></script>
+   <script src="../../assets/js/answer-reuse.js"></script>
+   <script src="../../assets/js/form-companion.js"></script>
    <script src="../../assets/libs/swiper/swiper-bundle.min.js"></script>
    <script src="../../assets/js/vendors/swiper.js"></script>
    <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
    <script src="../../assets/js/vendors/scrollcue.js"></script>
-   <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-   <script src="../../assets/js/vendors/intl-tel.js"></script>
-   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-   <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+   <script src="../../assets/libs/pdf-lib/pdf-lib.min.js"></script>
+   <script src="../../assets/js/pdf-engine.js"></script>
    <script>
       window.FillvisaSimpleCitizenConfig = {
          form: "i-864",
@@ -710,7 +713,7 @@
 
       function downloadI864PreviewedPdf() {
          if (!i864PreviewPdfBytes) {
-            alert("Please preview your PDF before downloading.");
+            FillvisaUI.notify("Please preview your PDF before downloading.");
             return;
          }
 
@@ -735,19 +738,11 @@
             const { PDFDocument, StandardFonts } = PDFLib;
             const formUrl = "fillvisa_i864_acro.pdf";
 
-            const existingPdfBytes = await fetch(
-               `${formUrl}?v=${Date.now()}`,
-               { cache: "no-store" }
-            ).then(res => {
-               if (!res.ok) {
-                  throw new Error(`Unable to load ${formUrl}: ${res.status}`);
-               }
-               return res.arrayBuffer();
-            });
+            const existingPdfBytes = await FillvisaPdf.loadTemplate(formUrl);
 
             const pdfDoc = await PDFDocument.load(existingPdfBytes);
             const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
-            const form = pdfDoc.getForm();
+            const form = await FillvisaPdf.wrapForm(pdfDoc, "i-864");
 
             const {
                "formData-1": i864Data_1,
@@ -855,34 +850,13 @@
             }
 
             function fillAdditionalInfo(form, pageNo, partNo, itemNo, description) {
-               if (!description || !String(description).trim()) return false;
+               if (!form.addInfo(pageNo, partNo, itemNo, description)) return false;
 
-               for (let i = 1; i <= 4; i++) {
-                  try {
-                     const descField = form.getTextField(`additional_info_description_${i}`);
-                     const existingDesc = descField.getText()?.trim();
-                     if (existingDesc) continue;
-
-                     setTextField(`additional_info_pgno_${i}`, pageNo);
-                     setTextField(`additional_info_ptno_${i}`, partNo);
-                     setTextField(`additional_info_itno_${i}`, itemNo);
-                     setTextField(`additional_info_description_${i}`, description);
-
-                     if (i === 1) {
-                        setTextField("additional_info_lastname_1", i864Data_2.sponsor_last_name);
-                        setTextField("additional_info_givenname_1", i864Data_2.sponsor_first_name);
-                        setTextField("additional_info_middlename_1", i864Data_2.sponsor_middle_name);
-                        setTextField("additional_info_a_number_1", i864Data_2.sponsor_a_number);
-                     }
-
-                     return true;
-                  } catch (err) {
-                     console.warn(`Additional information slot ${i} unavailable`, err);
-                  }
-               }
-
-               console.warn("No empty Additional Information slots left.");
-               return false;
+               setTextField("additional_info_lastname_1", i864Data_2.sponsor_last_name);
+               setTextField("additional_info_givenname_1", i864Data_2.sponsor_first_name);
+               setTextField("additional_info_middlename_1", i864Data_2.sponsor_middle_name);
+               setTextField("additional_info_a_number_1", i864Data_2.sponsor_a_number);
+               return true;
             }
 
             // Part 1: Basis For Filing Affidavit of Support
@@ -1159,7 +1133,7 @@
             form.updateFieldAppearances(helvetica);
             form.flatten();
 
-            const pdfBytes = await pdfDoc.save();
+            const pdfBytes = await FillvisaPdf.finish(pdfDoc, form);
             showI864PdfPreview(pdfBytes);
             setI864PreviewButtonReady();
          } catch (err) {
@@ -1167,7 +1141,7 @@
                catchError(err);
             } else {
                console.error(err);
-               alert("Unable to generate the PDF preview. Please try again.");
+               FillvisaUI.notify("Unable to generate the PDF preview. Please try again.");
             }
          }
       }
@@ -1218,7 +1192,7 @@
             if (status !== "true") {
                const { label, href } = i864DownloadValidationMap[key];
                const item = document.createElement("p");
-               item.innerHTML = `\u274C You need to complete and submit <a href="${href}">${label}</a>.`;
+               item.innerHTML = `\u274C Finish and check <a href="${href}">${label}</a>.`;
                container.appendChild(item);
                incompletePages.push(label);
             }

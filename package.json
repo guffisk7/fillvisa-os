@@ -1,0 +1,19 @@
+{
+  "name": "fillvisa-os",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Development tools only. The site itself needs no install and no build.",
+  "license": "AGPL-3.0-only",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build:offline": "node tools/build-offline.mjs",
+    "check": "node tools/build-offline.mjs --check && node --test tests/unit.test.mjs tests/site.test.mjs",
+    "test": "npm run check && node --test --test-concurrency=2 tests/browser.test.mjs tests/pdf.test.mjs"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1",
+    "playwright": "1.63.0"
+  }
+}

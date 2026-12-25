@@ -4,6 +4,7 @@
 <head>
    <!-- Required meta tags -->
    <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
    <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-   <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+   <link rel="manifest" href="../../site.webmanifest" />
    <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
    <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
    <!-- Custom CSS -->
-   <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+   <link rel="stylesheet" href="../../assets/css/custom.css">
 
 
 
@@ -387,14 +388,8 @@
                            commuter status.</label>
                      </div>
 
-                     <div class="form-check my-2">
-                        <input class="form-check-input" type="radio" id="reason_2h1_a" name="reason_a" value="2h1_a">
-                        <label class="form-check-label" for="reason_2h1_a">2.h.2 My Port-of-Entry (POE) into the United
-                           States will be:</label>
-                     </div>
-
                      <div class="form-check my-3 px-2" id="2h1_a_city_conditional">
-                        <label for="reason_2h1_a_city" class="form-label fw-bold">City or Town and State</label>
+                        <label for="reason_2h1_a_city" class="form-label fw-bold">My Port-of-Entry (POE) into the United States will be (City or Town and State)</label>
                         <input type="text" class="form-control" id="reason_2h1_a_city" name="reason_2h1_a_city"
                            disabled>
                         <div class="valid-feedback">Looks good!</div>
@@ -474,7 +469,7 @@
 
                <!-- Submit and Next Button -->
                <div class="form-section d-flex flex-column gap-4 justify-content-center align-items-center">
-                  <button class="btn btn-primary w-50 w-md-auto" onclick="submitForm()">Submit</button>
+                  <button class="btn btn-primary w-50 w-md-auto" onclick="submitForm()">Check this section</button>
                   <a href="processing-info.html" class="btn btn-outline-success w-50 w-md-auto">Next: Part 3: Processing
                      Info</a>
                </div>
@@ -744,14 +739,16 @@
    <!-- Theme JS -->
    <script src="../../assets/js/theme.min.js"></script>
    <script src="../../assets/js/utils.js"></script>
+   <script src="../../assets/js/form-editions.js"></script>
+   <script src="../../assets/js/data-vault.js"></script>
+   <script src="../../assets/js/answer-reuse.js"></script>
+   <script src="../../assets/js/form-companion.js"></script>
 
    <!-- Swiper JS -->
    <script src="../../assets/libs/swiper/swiper-bundle.min.js"></script>
    <script src="../../assets/js/vendors/swiper.js"></script>
    <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
    <script src="../../assets/js/vendors/scrollcue.js"></script>
-   <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-   <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
 
@@ -786,7 +783,7 @@
 
       function togglePOE() {
          const selected = document.querySelector('input[name="reason_a"]:checked');
-         cityInput.disabled = !(selected && selected.value === '2h1_a');
+         cityInput.disabled = !(selected && selected.value === '2h1');
       }
 
       // ✅ Attach event listeners so toggle runs when user changes radio
@@ -857,8 +854,6 @@
             reason_2g1: document.getElementById("reason_2g1").checked,
             reason_2g2: document.getElementById("reason_2g2").checked,
             reason_2h1: document.getElementById("reason_2h1").checked,
-
-            reason_2h1_a: document.getElementById("reason_2h1_a").checked,
             reason_2h1_a_city: document.getElementById("reason_2h1_a_city").value,
             reason_2h2: document.getElementById("reason_2h2").checked,
             reason_2i: document.getElementById("reason_2i").checked,
@@ -922,8 +917,8 @@
 
          document.getElementById("reason_2g1").checked = saved.reason_2g1;
          document.getElementById("reason_2g2").checked = saved.reason_2g2;
-         document.getElementById("reason_2h1").checked = saved.reason_2h1;
-         document.getElementById("reason_2h1_a").checked = saved.reason_2h1_a;
+         // Older saves stored the port of entry as its own option.
+         document.getElementById("reason_2h1").checked = saved.reason_2h1 || saved.reason_2h1_a;
 
          document.getElementById("reason_2h1_a_city").value = saved.reason_2h1_a_city || "";
          document.getElementById("reason_2h2").checked = saved.reason_2h2;
@@ -1085,7 +1080,7 @@
             // Special handling for POE field
             if (radio.name === "reason_a") {
                const cityInput = document.getElementById("reason_2h1_a_city");
-               const isPOE = document.querySelector('input[name="reason_a"]:checked') ?.value === "2h1_a";
+               const isPOE = document.querySelector('input[name="reason_a"]:checked') ?.value === "2h1";
                cityInput.disabled = !isPOE;
                validateFieldById("reason_2h1_a_city");
             }
@@ -1126,13 +1121,13 @@
 
          // If any errors, block submission
          if (errors.length > 0) {
-            alert("Please fix the following issues:\n\n" + errors.join("\n"));
+            FillvisaUI.notify("Please fix the following issues:\n\n" + errors.join("\n"));
             return;
          }
 
          // === Form is correct ===
          localStorage.setItem("i90Valid-2", "true");
-         alert("✅ Form validated successfully.");
+         FillvisaUI.notify("✅ Form validated successfully.");
          updateSidebarStatus()
          updateMobileNavStatus();
       }

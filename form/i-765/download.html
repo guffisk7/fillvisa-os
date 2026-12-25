@@ -3,13 +3,14 @@
 
 <head>
    <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
    <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-   <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+   <link rel="manifest" href="../../site.webmanifest" />
    <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
    <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -22,7 +23,7 @@
    <link rel="stylesheet" href="../../assets/libs/scrollcue/scrollCue.css" />
    <link rel="stylesheet" href="../../assets/fonts/css/boxicons.min.css" />
    <link rel="stylesheet" href="../../assets/css/theme.min.css">
-   <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+   <link rel="stylesheet" href="../../assets/css/custom.css">
 
    <style>
       .i765-preview-frame {
@@ -601,15 +602,17 @@
    <script src="../../assets/libs/headhesive/dist/headhesive.min.js"></script>
    <script src="../../assets/js/theme.min.js"></script>
    <script src="../../assets/js/utils.js"></script>
+   <script src="../../assets/js/form-editions.js"></script>
+   <script src="../../assets/js/data-vault.js"></script>
+   <script src="../../assets/js/answer-reuse.js"></script>
+   <script src="../../assets/js/form-companion.js"></script>
    <script src="../../assets/libs/swiper/swiper-bundle.min.js"></script>
    <script src="../../assets/js/vendors/swiper.js"></script>
    <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
    <script src="../../assets/js/vendors/scrollcue.js"></script>
-   <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-   <script src="../../assets/js/vendors/intl-tel.js"></script>
 
-   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-   <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+   <script src="../../assets/libs/pdf-lib/pdf-lib.min.js"></script>
+   <script src="../../assets/js/pdf-engine.js"></script>
    <script>
       window.FillvisaSimpleCitizenConfig = {
          form: "i-765",
@@ -756,7 +759,7 @@
 
       function downloadI765PreviewedPdf() {
          if (!i765PreviewPdfBytes) {
-            alert("Please preview your PDF before downloading.");
+            FillvisaUI.notify("Please preview your PDF before downloading.");
             return;
          }
 
@@ -793,19 +796,11 @@
 
             const formUrl = "fillvisa_i1765_acro.pdf";
 
-            const existingPdfBytes = await fetch(
-               `${formUrl}?v=${Date.now()}`,
-               { cache: "no-store" }
-            ).then(res => {
-               if (!res.ok) {
-                  throw new Error(`Unable to load ${formUrl}: ${res.status}`);
-               }
-               return res.arrayBuffer();
-            });
+            const existingPdfBytes = await FillvisaPdf.loadTemplate(formUrl);
 
             const pdfDoc = await PDFDocument.load(existingPdfBytes);
             const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
-            const form = pdfDoc.getForm();
+            const form = await FillvisaPdf.wrapForm(pdfDoc, "i-765");
 
             const i765Data_1 = JSON.parse(localStorage.getItem("i765-1") || "{}");
             const i765Data_2 = JSON.parse(localStorage.getItem("i765-2") || "{}");
@@ -831,13 +826,6 @@
                console.warn("PDF text field not found: meta_formdata", err);
             }
 
-            console.log("Loaded I-765 free-flow localStorage data:", {
-               i765Data_1,
-               i765Data_2,
-               i765Data_3,
-               i765Data_4,
-               i765Data_5
-            });
 
             function setTextField(fieldName, value, formatter = value => value) {
                if (value === undefined || value === null || String(value).trim() === "") return;
@@ -959,12 +947,7 @@
             }
 
             function addAdditionalInfoRow(rowNumber, pageNumber, partNumber, itemNumber, description) {
-               if (!description || String(description).trim() === "") return;
-
-               setTextField(`additional_info_pgno_${rowNumber}`, pageNumber);
-               setTextField(`additional_info_ptno_${rowNumber}`, partNumber);
-               setTextField(`additional_info_itno_${rowNumber}`, itemNumber);
-               setTextField(`additional_info_description_${rowNumber}`, description);
+               form.addInfo(pageNumber, partNumber, itemNumber, description);
             }
 
             // Part 1: Reason for Applying
@@ -1204,10 +1187,9 @@
 
             form.updateFieldAppearances(helvetica);
 
-            const pdfBytes = await pdfDoc.save();
+            const pdfBytes = await FillvisaPdf.finish(pdfDoc, form);
             showI765PdfPreview(pdfBytes);
 
-            console.log("I-765 PDF preview generated from skeleton download flow");
             setI765PreviewButtonReady();
          } catch (err) {
             catchError(err);
@@ -1234,7 +1216,7 @@
             if (status !== "true") {
                const { label, href } = i765DownloadValidationMap[key];
                const item = document.createElement("p");
-               item.innerHTML = `\u274C You need to complete and submit <a href="${href}">${label}</a>.`;
+               item.innerHTML = `\u274C Finish and check <a href="${href}">${label}</a>.`;
                container.appendChild(item);
                incompletePages.push(label);
             }
@@ -1264,7 +1246,7 @@
             if (typeof fillForm === "function") {
                fillForm();
             } else {
-               alert("fillForm() not defined yet.");
+               FillvisaUI.notify("fillForm() not defined yet.");
             }
          });
 

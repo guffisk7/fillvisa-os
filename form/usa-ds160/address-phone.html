@@ -4,6 +4,7 @@
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-    <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+    <link rel="manifest" href="../../site.webmanifest" />
     <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
     <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,21 +36,21 @@
 
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+    <link rel="stylesheet" href="../../assets/css/custom.css">
 
 
 
 
     <!-- Primary Meta Tags -->
-    <title>Form DS-160 â€“ Page 6: Address & Phone Information | Fillvisa</title>
+    <title>Form DS-160 – Page 6: Address & Phone Information | Fillvisa</title>
     <meta name="description"
-        content="Enter your current address, phone number, and contact details in Page 6 of the DS-160 U.S. visa application. Complete this section online with Fillvisa â€” private, secure, and completely free.">
+        content="Enter your current address, phone number, and contact details in Page 6 of the DS-160 U.S. visa application. Complete this section online with Fillvisa — private, secure, and completely free.">
     <meta name="keywords"
         content="DS-160 page 6, address information DS-160, phone number DS-160, contact info DS-160, U.S. visa form, Fillvisa, online DS-160 form, secure visa form filler, free visa application, browser-based DS-160">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:title" content="Form DS-160 â€“ Page 6: Address & Phone Information | Fillvisa">
+    <meta property="og:title" content="Form DS-160 – Page 6: Address & Phone Information | Fillvisa">
     <meta property="og:description"
         content="Provide your address and phone details for the DS-160 visa form. Fillvisa is private, browser-based, and 100% free.">
     <meta property="og:url" content="https://fillvisa.com/form/usa-ds160/address-phone">
@@ -58,9 +59,9 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Form DS-160 â€“ Page 6: Address & Phone Information | Fillvisa">
+    <meta name="twitter:title" content="Form DS-160 – Page 6: Address & Phone Information | Fillvisa">
     <meta name="twitter:description"
-        content="Complete the Address & Phone section of your DS-160 form â€” private, secure, and free with Fillvisa.">
+        content="Complete the Address & Phone section of your DS-160 form — private, secure, and free with Fillvisa.">
     <!-- <meta name="twitter:image" content="https://fillvisa.com/assets/og/ds160-address-phone.jpg"> -->
 
     <!-- Canonical -->
@@ -1146,7 +1147,7 @@
 
                     <!-- Submit and Next Button -->
                     <div class="form-section d-flex flex-column gap-4 justify-content-center align-items-center">
-                        <button class="btn btn-primary w-50 w-md-auto" onclick="submitForm()">Submit</button>
+                        <button class="btn btn-primary w-50 w-md-auto" onclick="submitForm()">Check this section</button>
                         <a href="passport.html" class="btn btn-outline-success w-50 w-md-auto">Next: Passport Info</a>
                     </div>
 
@@ -1160,7 +1161,7 @@
 
     <a href="https://tally.so/r/q45je8" target="_blank" class="floating-help rounded">
       <span class="label">Something not right?</span>
-      â—
+      ❗
     </a>
 
     <footer class="pt-7">
@@ -1410,14 +1411,16 @@
     <!-- Theme JS -->
     <script src="../../assets/js/theme.min.js"></script>
     <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/form-editions.js"></script>
+    <script src="../../assets/js/data-vault.js"></script>
+    <script src="../../assets/js/answer-reuse.js"></script>
+    <script src="../../assets/js/form-companion.js"></script>
 
     <!-- Swiper JS -->
     <script src="../../assets/libs/swiper/swiper-bundle.min.js"></script>
     <script src="../../assets/js/vendors/swiper.js"></script>
     <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
     <script src="../../assets/js/vendors/scrollcue.js"></script>
-    <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-    <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
 
@@ -1586,7 +1589,7 @@
         autosaveToast.id = "autosave-toast";
         autosaveToast.style.cssText =
             "display:none; position:fixed; bottom:30px; right:30px; background:#d1e7dd; color:#0f5132; padding:12px 20px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); z-index:1000;";
-        autosaveToast.innerText = "âœ… Autosaved";
+        autosaveToast.innerText = "✅ Autosaved";
         document.body.appendChild(autosaveToast);
 
         function showAutosaveToast() {
@@ -1854,8 +1857,8 @@
                 clearTimeout(debounceTimer);
                 debounceTimer = setTimeout(() => {
                     saveFormToLocalStorage();
-                    updateSidebarStatus(); // Update âœ… status after autosave
-                    updateMobileNavStatus(); // Update âœ… status after autosave
+                    updateSidebarStatus(); // Update ✅ status after autosave
+                    updateMobileNavStatus(); // Update ✅ status after autosave
                 }, 700);
             });
 
@@ -1953,7 +1956,7 @@
             }
 
             const workPhone = document.getElementById("workPhone").value.trim();
-            //const workPhoneNA = true; // No checkbox for workPhoneNA â€” assume always required
+            //const workPhoneNA = true; // No checkbox for workPhoneNA — assume always required
             const workPhoneNA = document.getElementById("workPhoneNA").checked;
             // if (!workPhone) {
             //   errors.push("Work Phone Number is required.");
@@ -2002,13 +2005,13 @@
 
             // === Final result ===
             if (errors.length > 0) {
-                alert("Please fix the following issues:\n\n" + errors.join("\n"));
+                FillvisaUI.notify("Please fix the following issues:\n\n" + errors.join("\n"));
                 return;
             }
 
             // === Form is correct, submit form ===
             localStorage.setItem("formValid-6", "true");
-            alert("âœ… Form validated successfully.");
+            FillvisaUI.notify("✅ Form validated successfully.");
             updateSidebarStatus();
             updateMobileNavStatus();
         }
@@ -2021,11 +2024,11 @@
                 const page = el.getAttribute("data-page");
                 const isValid = localStorage.getItem(`formValid-${page}`) === "true";
 
-                // Remove existing âœ…
-                el.textContent = el.textContent.replace(" âœ…", "");
+                // Remove existing ✅
+                el.textContent = el.textContent.replace(" ✅", "");
 
                 if (isValid) {
-                    el.textContent += " âœ…";
+                    el.textContent += " ✅";
                 }
             });
         }
@@ -2045,12 +2048,12 @@
                 const page = option.dataset.page;
                 if (!page) return;
 
-                // Remove existing âœ…
-                option.textContent = option.textContent.replace(" âœ…", "");
+                // Remove existing ✅
+                option.textContent = option.textContent.replace(" ✅", "");
 
                 const isValid = localStorage.getItem(`formValid-${page}`) === "true";
                 if (isValid) {
-                    option.textContent += " âœ…";
+                    option.textContent += " ✅";
                 }
             });
         }

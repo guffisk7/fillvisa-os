@@ -4,6 +4,7 @@
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-    <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+    <link rel="manifest" href="../../site.webmanifest" />
     <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
     <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+    <link rel="stylesheet" href="../../assets/css/custom.css">
 
 
 
@@ -318,7 +319,7 @@
                         <div class="mb-3">
                             <label for="uscis_online" class="form-label fw-bold">USCIS Online Account Number (if
                                 any)</label>
-                            <input type="text" class="form-control" id="uscis_online" name="uscis_online">
+                            <input type="text" class="form-control" id="uscis_online" name="uscis_online" inputmode="numeric" maxlength="12">
 
                             <div class="valid-feedback">Looks good!</div>
                             <div class="invalid-feedback">Please enter USCIS ONline Account Number or leave blank if not
@@ -948,7 +949,7 @@
                     <div class="form-section">
                         <div class="mb-3">
                             <label for="social_security" class="form-label">U.S. Social Security Number (if any)</label>
-                            <input type="text" class="form-control" id="social_security" name="social_security">
+                            <input type="text" class="form-control" id="social_security" name="social_security" inputmode="numeric" maxlength="11">
 
                             <div class="valid-feedback">Looks good!</div>
                             <div class="invalid-feedback">Please enter a valid 9-digit Social Security Number or leave
@@ -960,7 +961,7 @@
 
                     <!-- Submit and Next Button -->
                     <div class="form-section d-flex flex-column gap-4 justify-content-center align-items-center">
-                        <button class="btn btn-primary w-50 w-md-auto" onclick="submitForm()">Submit</button>
+                        <button class="btn btn-primary w-50 w-md-auto" onclick="submitForm()">Check this section</button>
                         <a href="application-type.html" class="btn btn-outline-success w-50 w-md-auto">Next: Part 2:
                             Application Type</a>
                     </div>
@@ -1228,14 +1229,16 @@
     <!-- Theme JS -->
     <script src="../../assets/js/theme.min.js"></script>
     <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/form-editions.js"></script>
+    <script src="../../assets/js/data-vault.js"></script>
+    <script src="../../assets/js/answer-reuse.js"></script>
+    <script src="../../assets/js/form-companion.js"></script>
 
     <!-- Swiper JS -->
     <script src="../../assets/libs/swiper/swiper-bundle.min.js"></script>
     <script src="../../assets/js/vendors/swiper.js"></script>
     <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
     <script src="../../assets/js/vendors/scrollcue.js"></script>
-    <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-    <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
 
@@ -1425,6 +1428,7 @@
             document.getElementById("mailing_state").value = saved.mailing_state || "";
             document.getElementById("mailing_zip").value = saved.mailing_zip || "";
             document.getElementById("mailing_province").value = saved.mailing_province || "";
+            document.getElementById("mailing_postal_code").value = saved.mailing_postal_code || "";
             document.getElementById("mailing_country").value = saved.mailing_country || "";
 
             document.getElementById("physical_mailing_same_no").checked = saved.physical_mailing_same_no;
@@ -1569,13 +1573,13 @@
 
             // If any errors, block submission
             if (errors.length > 0) {
-                alert("Please fix the following issues:\n\n" + errors.join("\n"));
+                FillvisaUI.notify("Please fix the following issues:\n\n" + errors.join("\n"));
                 return;
             }
 
             // === Form is correct ===
             localStorage.setItem("i90Valid-1", "true");
-            alert("✅ Form validated successfully.");
+            FillvisaUI.notify("✅ Form validated successfully.");
             updateSidebarStatus()
             updateMobileNavStatus();
 

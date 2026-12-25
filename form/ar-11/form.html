@@ -4,6 +4,7 @@
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-    <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+    <link rel="manifest" href="../../site.webmanifest" />
     <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
     <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+    <link rel="stylesheet" href="../../assets/css/custom.css">
 
     <style>
         .ar11-preview-frame {
@@ -256,9 +257,6 @@
                         <div class="mb-3">
                             <h6 class="text-uppercase text-muted px-3">Preview & Download</h6>
                             <ul class="nav flex-column">
-                                <li class="nav-item">
-                                    <a class="nav-link" href="automate.html">Automate</a>
-                                </li>
                             </ul>
                         </div>
                     </div>
@@ -817,7 +815,7 @@
                     <div class="container my-5 px-4">
                         <!-- Submit and Next Button -->
                         <div class="cta-buttons mt-4 text-center">
-                            <button class="btn btn-primary" onclick="submitForm()">Submit</button>
+                            <button class="btn btn-primary" onclick="submitForm()">Check this section</button>
                         </div>
 
                         <!-- Move PDF button container outside row -->
@@ -1178,8 +1176,15 @@
 
 
     <!-- Theme JS -->
+    <script src="../../assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/libs/simplebar/dist/simplebar.min.js"></script>
+    <script src="../../assets/libs/headhesive/dist/headhesive.min.js"></script>
     <script src="../../assets/js/theme.min.js"></script>
     <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/form-editions.js"></script>
+    <script src="../../assets/js/data-vault.js"></script>
+    <script src="../../assets/js/answer-reuse.js"></script>
+    <script src="../../assets/js/form-companion.js"></script>
     <script>
         window.FillvisaSimpleCitizenConfig = {
             form: "ar-11",
@@ -1198,12 +1203,7 @@
     <script src="../../assets/js/vendors/swiper.js"></script>
     <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
     <script src="../../assets/js/vendors/scrollcue.js"></script>
-    <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-    <script src="../../assets/js/vendors/intl-tel.js"></script>
     <!-- Libs JS -->
-    <script src="../../assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/libs/simplebar/dist/simplebar.min.js"></script>
-    <script src="../../assets/libs/headhesive/dist/headhesive.min.js"></script>
 
 
 
@@ -1545,7 +1545,7 @@
 
             // If any errors, block submission
             if (errors.length > 0) {
-                alert("Please fix the following issues:\n\n" + errors.join("\n"));
+                FillvisaUI.notify("Please fix the following issues:\n\n" + errors.join("\n"));
                 return;
             }
 
@@ -1559,7 +1559,7 @@
             localStorage.setItem("ar11Valid", "true");
             localStorage.setItem("ar11Submitted", "true"); //NEW
 
-            alert("✅ Form validated successfully.");
+            FillvisaUI.notify("✅ Form validated successfully.");
 
             updateGeneratePdfButton();
         }
@@ -1578,7 +1578,6 @@
             container.innerHTML = "";
 
             const isValid = localStorage.getItem("ar11Valid") === "true";
-            console.log("ar11Valid:", isValid);
 
             if (!isValid) {
                 resetPdfPreviewWorkflow();
@@ -1592,7 +1591,7 @@
                 btn.id = "generatePdfBtn";
 
                 btn.addEventListener("click", () => {
-                    //alert("📄 Generating your filled PDF...");
+                    //FillvisaUI.notify("📄 Generating your filled PDF...");
                     // Call your generatePDF() function here
                     fillForm();
                     
@@ -1608,7 +1607,6 @@
                         body: "You finished the AR-11 form in Fillvisa. If you want guided filing support, SimpleCitizen packages include attorney review through their platform."
                     }
                 });
-                console.log("✅ PDF button rendered");
 
             }
         }
@@ -1624,8 +1622,8 @@
     </script>
 
     <!-- ✅ Official build -->
-    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+   <script src="../../assets/libs/pdf-lib/pdf-lib.min.js"></script>
+   <script src="../../assets/js/pdf-engine.js"></script>
 
     <!-- <script src="../../assets/js/donate-flow.js"></script> -->
     <script src="../../assets/js/catchError.js"></script>
@@ -1721,7 +1719,7 @@
 
         function downloadPreviewedPdf() {
             if (!ar11PreviewPdfBytes) {
-                alert("Please preview your PDF before downloading.");
+                FillvisaUI.notify("Please preview your PDF before downloading.");
                 return;
             }
 
@@ -1783,7 +1781,7 @@
 
                 //const formUrl = "ar11 original.pdf";
 
-                const existingPdfBytes = await fetch(formUrl).then(res => res.arrayBuffer());
+                const existingPdfBytes = await FillvisaPdf.loadTemplate(formUrl);
 
                 // 2️⃣ Load it into pdf-lib
                 const pdfDoc = await PDFDocument.load(existingPdfBytes);
@@ -1792,10 +1790,9 @@
                 const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
                 // 4️⃣ Access the AcroForm
-                const form = pdfDoc.getForm();
+                const form = await FillvisaPdf.wrapForm(pdfDoc, "ar-11");
 
                 // 5️⃣ (Optional) See all field names for mapping
-                console.log("All field names:", form.getFields().map(f => f.getName()));
 
                 // 6️⃣ Retrieve saved data (from localStorage or elsewhere)
                 const formData = JSON.parse(localStorage.getItem("ar11") || "{}");
@@ -1987,10 +1984,9 @@
                 });
 
                 // 9️⃣ Save and trigger download (fields remain editable)
-                const pdfBytes = await pdfDoc.save();
+                const pdfBytes = await FillvisaPdf.finish(pdfDoc, form);
                 showPdfPreview(pdfBytes);
 
-                console.log("✅ Editable AR-11 PDF generated successfully");
 
                 // ── Signal success ─────────────────────────────────────────────────
                 setPreviewButtonReady();

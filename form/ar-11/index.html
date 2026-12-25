@@ -4,6 +4,7 @@
 <head>
    <!-- Required meta tags -->
    <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://junaid.neetorecord.com; object-src 'none'; base-uri 'self'; form-action 'self'">
    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
    <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-   <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+   <link rel="manifest" href="../../site.webmanifest" />
    <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
    <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
    <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
    <!-- Custom CSS -->
-   <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+   <link rel="stylesheet" href="../../assets/css/custom.css">
 
 
 
@@ -445,7 +446,6 @@
                      in<a href="https://www.reddit.com/r/USCIS/">USCIS
                      </a>
                   </blockquote>
-                  <script async="" src="https://embed.reddit.com/widgets.js" charset="UTF-8"></script>
                </div>
             </div>
          </div>
@@ -1314,7 +1314,7 @@
                               Yes — your data never leaves your browser. Fillvisa is a static,
                               frontend-only tool. There’s no database.
                               All your information is stored locally on your device and can be cleared anytime.
-                              <a href="privacy.html">Read more</a>
+                              <a href="../../privacy.html">Read more</a>
                            </div>
                         </div>
                      </div>
@@ -1632,12 +1632,11 @@
    <script src="../../assets/js/vendors/swiper.js"></script>
    <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
    <script src="../../assets/js/vendors/scrollcue.js"></script>
-   <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-   <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
    <!-- Logic -->
    <script src="../../assets/js/utils.js"></script>
+   <script src="../../assets/js/form-editions.js"></script>
    <script src="../../assets/js/simplecitizen-referral.js"></script>
    <script>
       const formPrefix = "ar11";

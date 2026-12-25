@@ -48,7 +48,7 @@ const fields = [
     validate: () => {
       const selectedReason = document.querySelector('input[name="reason_a"]:checked')?.value;
       const input = document.getElementById("reason_2h1_a_city");
-      if (selectedReason !== "2h1_a") return true; // not required otherwise
+      if (selectedReason !== "2h1") return true; // not required otherwise
       return input?.value.trim() !== "";
     },
     message: "Please enter your Port-of-Entry city and state."

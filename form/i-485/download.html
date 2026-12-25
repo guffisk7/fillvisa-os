@@ -4,6 +4,7 @@
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-    <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+    <link rel="manifest" href="../../site.webmanifest" />
     <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
     <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+    <link rel="stylesheet" href="../../assets/css/custom.css">
 
     <style>
         .i485-preview-frame {
@@ -727,6 +728,10 @@
     <!-- Theme JS -->
     <script src="../../assets/js/theme.min.js"></script>
     <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/form-editions.js"></script>
+    <script src="../../assets/js/data-vault.js"></script>
+    <script src="../../assets/js/answer-reuse.js"></script>
+    <script src="../../assets/js/form-companion.js"></script>
     <!-- <script src="../../assets/js/donate-flow.js"></script> -->
     <script>
       window.FillvisaSimpleCitizenConfig = {
@@ -746,8 +751,6 @@
     <script src="../../assets/js/vendors/swiper.js"></script>
     <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
     <script src="../../assets/js/vendors/scrollcue.js"></script>
-    <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-    <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
 
@@ -923,7 +926,7 @@
                if (status !== "true") {
                   const { label, href } = validationMap[key];
                   const item = document.createElement("p");
-                  item.innerHTML = `❌ You need to complete and submit <a href="${href}">${label}</a>.`;
+                  item.innerHTML = `❌ Finish and check <a href="${href}">${label}</a>.`;
                   container.appendChild(item);
                   incompletePages.push(label);
                }
@@ -955,11 +958,10 @@
 
                btn.addEventListener("click", () => {
                   // You’ll define this async function later
-                  console.log("📄 Generating PDF...");
                   if (typeof fillForm === "function") {
                      fillForm();
                   } else {
-                     alert("⚠️ fillForm() not defined yet.");
+                     FillvisaUI.notify("⚠️ fillForm() not defined yet.");
                   }
                });
 
@@ -987,7 +989,6 @@
                   body: "You made it through the form. Fillvisa is a one-person project, and a coffee helps me keep it free for people doing this under pressure."
                });
 
-               console.log("✅ PDF button rendered");
 
             }
          });
@@ -996,8 +997,8 @@
 
 
    <!-- ✅ Official build -->
-   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-   <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+   <script src="../../assets/libs/pdf-lib/pdf-lib.min.js"></script>
+   <script src="../../assets/js/pdf-engine.js"></script>
 
    <script src="../../assets/js/catchError.js"></script>
 
@@ -1115,7 +1116,7 @@
 
       function downloadI485PreviewedPdf() {
          if (!i485PreviewPdfBytes) {
-            alert("Please preview the PDF before downloading.");
+            FillvisaUI.notify("Please preview the PDF before downloading.");
             return;
          }
 
@@ -1180,10 +1181,7 @@
                const formUrl = "fillvisa_i-485-acro.pdf";
 
 
-               const existingPdfBytes = await fetch(
-                  `${formUrl}?v=${Date.now()}`,
-                  { cache: "no-store" }
-                  ).then(res => res.arrayBuffer());
+               const existingPdfBytes = await FillvisaPdf.loadTemplate(formUrl);
 
                // 2️⃣ Load it into pdf-lib
                const pdfDoc = await PDFDocument.load(existingPdfBytes);
@@ -1192,7 +1190,7 @@
                const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
                // 4️⃣ Access the AcroForm
-               const form = pdfDoc.getForm();
+               const form = await FillvisaPdf.wrapForm(pdfDoc, "i-485");
 
                // Access each saved part separately
                const i485Data_1 = JSON.parse(localStorage.getItem("i485-1") || "{}");
@@ -1227,26 +1225,6 @@
                metaField.enableReadOnly();
                metaField.enableMultiline(); // prevents truncation on large strings
 
-               console.log("✅ Loaded all localStorage data:", {
-                  i485Data_1,
-                  i485Data_2,
-                  i485Data_3,
-                  i485Data_4,
-                  i485Data_5,
-                  i485Data_6,
-                  i485Data_7,
-                  i485Data_8,
-                  i485Data_9a,
-                  i485Data_9b,
-                  i485Data_9c,
-                  i485Data_9d,
-                  i485Data_9e,
-                  i485Data_9f,
-                  i485Data_9g,
-                  i485Data_10,
-                  i485Data_11,
-                  i485Data_12
-               });
 
 
                // 1. Part 1
@@ -1531,7 +1509,7 @@
                   if (i485Data_1.recent_state) form.getTextField("recent_state").setText(i485Data_1.recent_state);
                   if (i485Data_1.recent_zip) form.getTextField("recent_zip").setText(i485Data_1.recent_zip);
                   if (i485Data_1.recent_province) form.getTextField("recent_province").setText(i485Data_1.recent_province);
-                  if (i485Data_1.recent_postal) form.getTextField("recent_postal").setText(i485Data_1.recent_postal);
+                  if (i485Data_1.recent_postal_code) form.getTextField("recent_postal").setText(i485Data_1.recent_postal_code);
                   if (i485Data_1.recent_country) form.getTextField("recent_country").setText(i485Data_1.recent_country);
 
                   if (i485Data_1.recent_reside_date_from) {
@@ -2041,10 +2019,10 @@
                      form.getCheckBox("outside_employer_flr").check();
                   }
 
-                  if (i485Data_4.outside_employer_number) form.getTextField("outside_employer_number").setText(i485Data_4.outside_employer_number);
+                  if (i485Data_4.outside_prior_number) form.getTextField("outside_prior_number").setText(i485Data_4.outside_prior_number);
                   if (i485Data_4.outside_employer_city) form.getTextField("outside_employer_city").setText(i485Data_4.outside_employer_city);
                   if (i485Data_4.outside_employer_state) form.getTextField("outside_employer_state").setText(i485Data_4.outside_employer_state);
-                  if (i485Data_4.outside_employer_zip) form.getTextField("outside_employer_zip").setText(i485Data_4.outside_employer_zip);
+                  if (i485Data_4.outside_prior_zip) form.getTextField("outside_prior_zip").setText(i485Data_4.outside_prior_zip);
                   if (i485Data_4.outside_employer_province) form.getTextField("outside_employer_province").setText(i485Data_4.outside_employer_province);
                   if (i485Data_4.outside_employer_postal) form.getTextField("outside_employer_postal").setText(i485Data_4.outside_employer_postal);
                   if (i485Data_4.outside_employer_country) form.getTextField("outside_employer_country").setText(i485Data_4.outside_employer_country);
@@ -4227,34 +4205,7 @@
 
                // Helper Function
                function fillAdditionalInfo(form, pageNo, partNo, itemNo, description) {
-                  let filled = false;
-
-                  for (let i = 1; i <= 16; i++) {
-                     const pgField = form.getTextField(`additional_info_pgno_${i}`);
-                     const ptField = form.getTextField(`additional_info_ptno_${i}`);
-                     const itField = form.getTextField(`additional_info_itno_${i}`);
-                     const descField = form.getTextField(`additional_info_description_${i}`);
-
-                     const existingDesc = descField.getText() ?.trim();
-                     if (!existingDesc) {
-                        pgField.setText(String(pageNo));
-                        ptField.setText(String(partNo));
-                        itField.setText(String(itemNo));
-                        descField.setText(description);
-                        console.log(`Filled section ${i} in Part 14`);
-                        filled = true;
-                        break;
-                     }
-                  }
-
-                  if (filled) {
-                     // form.getTextField("additional_info_lastname").setText(n400Data_1.family_name);
-                     // form.getTextField("additional_info_givenname").setText(n400Data_1.given_name);
-
-                     console.log("✅ Preparer contact details filled.");
-                  } else {
-                     console.warn("⚠️ No empty sections left in Part 8!");
-                  }
+                  form.addInfo(pageNo, partNo, itemNo, description);
                }
 
 
@@ -4264,10 +4215,9 @@
                form.updateFieldAppearances(helvetica);
 
                // 9️⃣ Save and preview the PDF (fields remain editable)
-               const pdfBytes = await pdfDoc.save();
+               const pdfBytes = await FillvisaPdf.finish(pdfDoc, form);
                showI485PdfPreview(pdfBytes);
 
-               console.log("✅ Editable I-485 PDF preview generated successfully");
 
                // ── Signal success ─────────────────────────────────────────────────
                setI485PreviewButtonReady();

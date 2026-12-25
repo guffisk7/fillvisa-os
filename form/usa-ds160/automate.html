@@ -4,6 +4,7 @@
 <head>
     <!-- Required meta tags -->
     <meta charset="utf-8" />
+   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <link rel="stylesheet" href="../../assets/libs/swiper/swiper-bundle.min.css" />
@@ -11,7 +12,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/favicon/fillvisa-favicon.svg" />
-    <link rel="manifest" href="../../assets/images/favicon/site.webmanifest" />
+    <link rel="manifest" href="../../site.webmanifest" />
     <link rel="mask-icon" href="../../assets/images/favicon/block-safari-pinned-tab.svg" color="#8b3dff" />
     <link rel="shortcut icon" href="../../assets/images/favicon/fillvisa-favicon.svg" />
     <meta name="msapplication-TileColor" content="#8b3dff" />
@@ -35,7 +36,7 @@
 
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/custom.css?v=professional-nav-1">
+    <link rel="stylesheet" href="../../assets/css/custom.css">
 
     <style>
         .ds160-preview-panel {
@@ -107,7 +108,7 @@
     <!-- Primary Meta Tags -->
     <title>Form DS-160: Automate Your DS-160 Application | Fillvisa</title>
     <meta name="description"
-        content="Automatically complete your DS-160 U.S. visa application with Fillvisa. Page 14 helps you review and generate a mapped DS-160 form instantly â€” private, secure, and completely free.">
+        content="Automatically complete your DS-160 U.S. visa application with Fillvisa. Page 14 helps you review and generate a mapped DS-160 form instantly — private, secure, and completely free.">
     <meta name="keywords"
         content="DS-160, automate DS-160, auto fill DS-160 form, DS-160 automation, Fillvisa, online DS-160, free visa form filler, secure visa application, DS-160 PDF generator, browser-based visa form">
     <meta name="robots" content="index, follow">
@@ -115,7 +116,7 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:title" content="Form DS-160: Automate Your DS-160 Application | Fillvisa">
     <meta property="og:description"
-        content="Generate your DS-160 form automatically with Fillvisaâ€™s secure online autofill tool. Private, browser-based, and 100% free.">
+        content="Generate your DS-160 form automatically with Fillvisa’s secure online autofill tool. Private, browser-based, and 100% free.">
     <meta property="og:url" content="https://fillvisa.com/form/usa-ds160/automate">
     <meta property="og:type" content="website">
     <!-- <meta property="og:image" content="https://fillvisa.com/assets/og/ds160-automate.jpg"> -->
@@ -124,7 +125,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Form DS-160: Automate Your DS-160 Application | Fillvisa">
     <meta name="twitter:description"
-        content="Instantly auto-fill and generate your DS-160 visa form with Fillvisa â€” private, secure, and free.">
+        content="Instantly auto-fill and generate your DS-160 visa form with Fillvisa — private, secure, and free.">
     <!-- <meta name="twitter:image" content="https://fillvisa.com/assets/og/ds160-automate.jpg"> -->
 
     <!-- Canonical -->
@@ -440,30 +441,8 @@
                         <div class="col-md-8">
 
 
-                            <!-- NeetoRecord inline embed code begins -->
-                            <div style="position: relative; padding-bottom: 62.5%; height: 0;"
-                                id="inline-embed-container">
-                                <!-- NeetoRecord widget will be added here -->
-                            </div>
-                            <script>
-                                window.neetoRecord = window.neetoRecord || {
-                                    embed: function () {
-                                        (neetoRecord.q = neetoRecord.q || []).push(arguments)
-                                    }
-                                };
-                            </script>
-                            <script async src="https://junaid.neetorecord.com/javascript/embed.js">
-                            </script>
-                            <script>
-                                neetoRecord.embed({
-                                    type: "inline",
-                                    id: "b84ab113-c248-4319-9e66-92d4e61b2764",
-                                    organization: "junaid",
-                                    elementSelector: "#inline-embed-container",
-                                    styles: "position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;",
-                                });
-                            </script>
-                            <!-- NeetoRecord inline embed code ends -->
+                            <!-- This page can read passport details, so it runs no third-party code. The video opens on its own site. -->
+                            <a class="btn btn-outline-primary" href="https://junaid.neetorecord.com/embeds/b84ab113-c248-4319-9e66-92d4e61b2764" target="_blank" rel="noopener noreferrer">Watch the walkthrough video</a>
 
 
                         </div>
@@ -828,6 +807,10 @@
     <!-- Theme JS -->
     <script src="../../assets/js/theme.min.js"></script>
     <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/form-editions.js"></script>
+    <script src="../../assets/js/data-vault.js"></script>
+    <script src="../../assets/js/answer-reuse.js"></script>
+    <script src="../../assets/js/form-companion.js"></script>
     <!-- <script src="../../assets/js/donate-flow.js"></script> -->
 
     <!-- Swiper JS -->
@@ -835,8 +818,6 @@
     <script src="../../assets/js/vendors/swiper.js"></script>
     <script src="../../assets/libs/scrollcue/scrollCue.min.js"></script>
     <script src="../../assets/js/vendors/scrollcue.js"></script>
-    <script src="../../assets/libs/intl-tel-input/build/js/intlTelInput.min.js"></script>
-    <script src="../../assets/js/vendors/intl-tel.js"></script>
 
 
 
@@ -1810,7 +1791,7 @@
 
                     fillField(rowId(index, 'tbxSURNAME'), alias.surname);
                     fillField(rowId(index, 'tbxGIVEN_NAME'), alias.given);
-                    console.log('[Fillvisa] Alias row filled:', index, alias.surname, alias.given);
+                    console.log('[Fillvisa] Alias row filled:', index);
 
                     if (index === aliases.length - 1) {
                         onAllDone();
@@ -1863,7 +1844,7 @@
                 }
 
                 handleOtherNames();
-                console.log('[Fillvisa] Injected formData-1:', formData_1);
+                console.log('[Fillvisa] Injected formData-1');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Personal-1:', e);
             }
@@ -2144,7 +2125,7 @@
                     handlePermanentResident(fillStaticFields);
                 });
 
-                console.log('[Fillvisa] Injected formData-2:', formData_2);
+                console.log('[Fillvisa] Injected formData-2');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Personal-2:', e);
             }
@@ -2552,7 +2533,7 @@
                 handlePurpose(function () {
                     handleTravelPlans(function () {
                         handlePayer(function () {
-                            console.log('[Fillvisa] Injected formData-3:', formData_3);
+                            console.log('[Fillvisa] Injected formData-3');
                         });
                     });
                 });
@@ -2797,7 +2778,7 @@
                 }
 
                 handleTravelingWithOthers(function () {
-                    console.log('[Fillvisa] Injected formData-4:', formData_4);
+                    console.log('[Fillvisa] Injected formData-4');
                 });
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Companion:', e);
@@ -3314,7 +3295,7 @@
                         handleVisaRefused(function () {
                             handleEstaDenied(function () {
                                 handleImmigrantPetition(function () {
-                                    console.log('[Fillvisa] Injected formData-5:', formData_5);
+                                    console.log('[Fillvisa] Injected formData-5');
                                 });
                             });
                         });
@@ -3745,7 +3726,7 @@
                                             fillPhoneAndEmailStatic(function () {
                                                 repeatFill(fillHomeAddress);
                                                 repeatFill(fillPhoneAndEmailStatic);
-                                                console.log('[Fillvisa] Injected formData-6:', formData_6);
+                                                console.log('[Fillvisa] Injected formData-6');
                                             });
                                         });
                                     });
@@ -4133,7 +4114,7 @@
                                 fillPassportStatic(function () {
                                     repeatFill(fillPassportTypeExplanation);
                                     repeatFill(fillPassportStatic);
-                                    console.log('[Fillvisa] Injected formData-7:', formData_7);
+                                    console.log('[Fillvisa] Injected formData-7');
                                 });
                             });
                         });
@@ -4174,7 +4155,7 @@
                     selectIf('ctl00_SiteContentPlaceHolder_FormView1_ddlUS_POC_REL_TO_APP', formData_8.contactRelation);
                 }
 
-                console.log('[Fillvisa] Injected formData-8:', formData_8);
+                console.log('[Fillvisa] Injected formData-8');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill U.S. Contact Info:', e);
             }
@@ -4600,7 +4581,7 @@
                         handleFatherInUs(function () {
                             handleMotherInUs(function () {
                                 repeatFill(fillParentFields);
-                                console.log('[Fillvisa] Injected formData-9:', formData_9);
+                                console.log('[Fillvisa] Injected formData-9');
                             });
                         });
                     });
@@ -4655,7 +4636,7 @@
 
                 if (status === 'O') {
                     fillIf('ctl00_SiteContentPlaceHolder_FormView1_tbxMaritalStatusOther', formData_14.other_spouse_explain);
-                    console.log('[Fillvisa] Injected formData-14:', formData_14);
+                    console.log('[Fillvisa] Injected formData-14');
                     return;
                 }
 
@@ -4686,7 +4667,7 @@
                     selectIf('ctl00_SiteContentPlaceHolder_FormView1_ddlMARRIAGE_END_CNTRY', formData_14.marriage_ended_nationality);
                 }
 
-                console.log('[Fillvisa] Injected formData-14:', formData_14);
+                console.log('[Fillvisa] Injected formData-14');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Spouse Info:', e);
             }
@@ -5012,7 +4993,7 @@
 
                 function handleOccupation() {
                     if (!hasValue(formData_10.primaryOccupation)) {
-                        console.log('[Fillvisa] Injected formData-10:', formData_10);
+                        console.log('[Fillvisa] Injected formData-10');
                         return;
                     }
 
@@ -5020,7 +5001,7 @@
                         waitForPostbackToSettle(function () {
                             if (formData_10.primaryOccupation === 'H' || formData_10.primaryOccupation === 'RT') {
                                 console.log('[Fillvisa] Present occupation selected; no extra fields required.');
-                                console.log('[Fillvisa] Injected formData-10:', formData_10);
+                                console.log('[Fillvisa] Injected formData-10');
                                 return;
                             }
 
@@ -5028,7 +5009,7 @@
                                 waitForReadyFields([occupationExplainId], function () {
                                     fillUnemployedExplanation(function () {
                                         repeatFill(fillUnemployedExplanation);
-                                        console.log('[Fillvisa] Injected formData-10:', formData_10);
+                                        console.log('[Fillvisa] Injected formData-10');
                                     });
                                 });
                                 return;
@@ -5037,7 +5018,7 @@
                             waitForReadyFields([employerNameId], function () {
                                 fillEmploymentBlock(function () {
                                     repeatFill(fillEmploymentBlock);
-                                    console.log('[Fillvisa] Injected formData-10:', formData_10);
+                                    console.log('[Fillvisa] Injected formData-10');
                                 });
                             });
                         });
@@ -5450,7 +5431,7 @@
 
                 handlePreviousEmployment(function () {
                     handleSchool(function () {
-                        console.log('[Fillvisa] Injected formData-11:', formData_11);
+                        console.log('[Fillvisa] Injected formData-11');
                     });
                 });
             } catch (e) {
@@ -5999,7 +5980,7 @@
                                 handleSkills(function () {
                                     handleMilitary(function () {
                                         handleParamilitary(function () {
-                                            console.log('[Fillvisa] Injected formData-12:', formData_12);
+                                            console.log('[Fillvisa] Injected formData-12');
                                         });
                                     });
                                 });
@@ -6019,7 +6000,7 @@
                 setYesNoBase(formData_13.disease, 'ctl00_SiteContentPlaceHolder_FormView1_rblDisease');
                 setYesNoBase(formData_13.disorder, 'ctl00_SiteContentPlaceHolder_FormView1_rblDisorder');
                 setYesNoBase(formData_13.drugs, 'ctl00_SiteContentPlaceHolder_FormView1_rblDruguser');
-                console.log('[Fillvisa] Injected formData-13:', formData_13);
+                console.log('[Fillvisa] Injected formData-13');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Security and Background - 1:', e);
             }
@@ -6036,7 +6017,7 @@
                 setYesNoBase(formData_13.trafficCommit, 'ctl00_SiteContentPlaceHolder_FormView1_rblHumanTrafficking');
                 setYesNoBase(formData_13.trafficAid, 'ctl00_SiteContentPlaceHolder_FormView1_rblAssistedSevereTrafficking');
                 setYesNoBase(formData_13.trafficBenefit, 'ctl00_SiteContentPlaceHolder_FormView1_rblHumanTraffickingRelated');
-                console.log('[Fillvisa] Injected formData-13:', formData_13);
+                console.log('[Fillvisa] Injected formData-13');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Security and Background - 2:', e);
             }
@@ -6058,7 +6039,7 @@
                 setYesNoBase(formData_13.religiousFreedom, 'ctl00_SiteContentPlaceHolder_FormView1_rblReligiousFreedom');
                 setYesNoBase(formData_13.populationControls, 'ctl00_SiteContentPlaceHolder_FormView1_rblPopulationControls');
                 setYesNoBase(formData_13.transplant, 'ctl00_SiteContentPlaceHolder_FormView1_rblTransplant');
-                console.log('[Fillvisa] Injected formData-13:', formData_13);
+                console.log('[Fillvisa] Injected formData-13');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Security and Background - 3:', e);
             }
@@ -6073,7 +6054,7 @@
                 setYesNoBase(formData_13.failedHearing, 'ctl00_SiteContentPlaceHolder_FormView1_rblFailToAttend');
                 setYesNoBase(formData_13.unlawfulPresence, 'ctl00_SiteContentPlaceHolder_FormView1_rblVisaViolation');
                 setYesNoBase(formData_13.removedFromCountry, 'ctl00_SiteContentPlaceHolder_FormView1_rblDeport');
-                console.log('[Fillvisa] Injected formData-13:', formData_13);
+                console.log('[Fillvisa] Injected formData-13');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Security and Background - 4:', e);
             }
@@ -6087,7 +6068,7 @@
                 setYesNoBase(formData_13.votingViolation, 'ctl00_SiteContentPlaceHolder_FormView1_rblVotingViolation');
                 setYesNoBase(formData_13.renounceExp, 'ctl00_SiteContentPlaceHolder_FormView1_rblRenounceExp');
                 setYesNoBase(formData_13.publicSchool, 'ctl00_SiteContentPlaceHolder_FormView1_rblAttWoReimb');
-                console.log('[Fillvisa] Injected formData-13:', formData_13);
+                console.log('[Fillvisa] Injected formData-13');
             } catch (e) {
                 console.error('[Fillvisa] Failed to auto-fill Security and Background - 5:', e);
             }

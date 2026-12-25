@@ -1,3 +1,20 @@
+/** fetch() is blocked on file:// pages, so the list also ships as a script. */
+async function loadForms() {
+  if (window.location.protocol !== "file:") {
+    const response = await fetch("../form/form-data.json");
+    if (!response.ok) throw new Error(`Form list: ${response.status}`);
+    return response.json();
+  }
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "../form/form-data.js";
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  return window.FILLVISA_FORM_DATA;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const container = document.getElementById("formCards");
   if (!container) return;
@@ -5,8 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const searchInput = document.getElementById("searchInput");
 
   try {
-    const response = await fetch("../form/form-data.json");
-    const forms = await response.json();
+    const forms = await loadForms();
 
     const currentPath = window.location.pathname;
     const currentPage = currentPath
@@ -55,11 +71,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             .map(f => {
               const webHref = formHref(f.slug);
 
+              const edition = window.FillvisaEditions?.status(f.slug);
+              const badge = edition?.state === "rejected"
+                ? '<span class="badge bg-danger">Outdated edition, not for filing</span>'
+                : edition?.state === "expiring"
+                  ? `<span class="badge bg-warning text-dark">Edition ends in ${edition.daysLeft} ${edition.daysLeft === 1 ? "day" : "days"}</span>`
+                  : "";
+
               return `
                 <div class="col-md-4 mb-4">
                   <div class="card h-100 card-lift bg-gray-100 text-reset">
                     <div class="card-body d-flex flex-column">
-                      <div class="mb-4"></div>
+                      <div class="mb-4">${badge}</div>
 
                       <h4>${f.title}</h4>
                       <p class="mb-1 text-primary">${f.subtitle}</p>
