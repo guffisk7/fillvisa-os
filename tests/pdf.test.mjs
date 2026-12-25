@@ -5,7 +5,7 @@
  */
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
-import { openSite, answerEverything, visibleAnswers, createPdf } from "./support/browser.mjs";
+import { openSite, answerEverything, visibleAnswers, createPdf, PDFLib } from "./support/browser.mjs";
 import { PDF_FORMS, questionPages } from "./support/site.mjs";
 
 let site;
@@ -115,6 +115,17 @@ test("N-400: a 12-digit USCIS account number and sandy hair do not break the for
   assert.equal(pdf.failure, null);
   assert.equal(pdf.values.uscis_number, "123456789012");
   assert.equal(pdf.values.hair_color_Sand, true);
+});
+
+test("N-400: an unselected Yes/No box stays empty and a selected one is crossed", async () => {
+  const pdf = await pdfWith("n-400", { "n400-2": { sex_female: true } });
+  const doc = await PDFLib.PDFDocument.load(pdf.bytes);
+  const drawn = name => {
+    const widget = doc.getForm().getRadioGroup(name).acroField.getWidgets()[0];
+    return Buffer.from(PDFLib.decodePDFRawStream(widget.getAppearances().normal.lookup(widget.getAppearanceState())).decode()).toString().trim();
+  };
+  assert.equal(drawn("sex_male"), "");
+  assert.match(drawn("sex_female"), /\bS$|\bS\s/);
 });
 
 test("punctuation in numbers is removed, and numbers that cannot fit are reported", async () => {

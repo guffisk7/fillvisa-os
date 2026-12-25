@@ -10,6 +10,7 @@ Compared with athos2113/fillvisa-os at `94a2e63`.
 
 - **I-90**: the physical address printed the mailing country. Reason 3.e never printed. The port of entry (2.h.1.a) printed without its reason box. The mailing postal code was lost on reload.
 - **N-400**: any USCIS online account number over 9 digits stopped the PDF. So did sandy hair. After 12 explanations, the rest were dropped without a word.
+- **N-400**: unselected Yes/No boxes were drawn with a circle in them, and selected ones with a square that missed the printed box. Now they are empty or crossed.
 - **I-485**: sandy hair, a "Flr." physical address, or a marriage city, state or country over 9 letters stopped the PDF. An outside employer's unit number and ZIP code, and the postal code of a recent address, never printed.
 - **I-864**: raw data was printed across the top of page one.
 - **All forms**: a name with letters outside Western European (Polish, Turkish, Vietnamese, Arabic, Chinese and others) stopped the PDF. Long answers ran out of their boxes. A-Numbers on the I-130 and N-400 did not line up with their digit boxes.

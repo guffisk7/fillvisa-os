@@ -380,6 +380,35 @@
     form.markFieldAsClean(field.ref);
   }
 
+  /**
+   * pdf-lib draws an unselected Yes/No box as a circle and a selected one as a
+   * black square that misses the printed box. On a question like "Have you
+   * ever been deported?" that is too easy to misread, so: empty, or an X.
+   */
+  function drawYesNoBoxes(pdfDoc, form) {
+    const { PDFName, PDFRadioGroup, pushGraphicsState, popGraphicsState, setLineWidth, setStrokingRgbColor, moveTo, lineTo, stroke } = PDFLib;
+
+    form.fv.fields.forEach(field => {
+      if (!(field instanceof PDFRadioGroup)) return;
+      field.acroField.getWidgets().forEach(widget => {
+        const { width, height } = widget.getRectangle();
+        const inset = Math.min(width, height) * 0.2;
+        const box = operators => pdfDoc.context.register(pdfDoc.context.formXObject(operators, { BBox: pdfDoc.context.obj([0, 0, width, height]) }));
+        const states = pdfDoc.context.obj({});
+        states.set(widget.getOnValue() || PDFName.of(field.getName()), box([
+          pushGraphicsState(), setStrokingRgbColor(0, 0, 0), setLineWidth(1.6),
+          moveTo(inset, inset), lineTo(width - inset, height - inset),
+          moveTo(inset, height - inset), lineTo(width - inset, inset), stroke(),
+          popGraphicsState()
+        ]));
+        states.set(PDFName.of("Off"), box([]));
+        widget.setNormalAppearance(states);
+        widget.removeDownAppearance();
+      });
+      form.markFieldAsClean(field.ref);
+    });
+  }
+
   // ── Additional information and continuation sheets ────────────────────────
 
   function placeAdditionalInfo(form) {
@@ -560,6 +589,7 @@
       ["meta_formdata", "meta_form_name"].forEach(name => detachField(pdfDoc, form, name));
     }
 
+    drawYesNoBoxes(pdfDoc, form);
     state.updateAppearances(state.font);
     if (state.flatten) {
       // Flattening would print the hidden copy across the page.
