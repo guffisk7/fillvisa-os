@@ -49,7 +49,7 @@
 - Family-based immigration form workflows.
 - USCIS official PDF output for supported PDF-based forms.
 - Ready-to-review completed PDFs.
-- Self-hostable static frontend.
+- Self-hostable static frontend that also works offline.
 - No backend required for the open-source core.
 - Form-specific validation and guidance.
 - Public source code for transparency and auditability.
@@ -57,26 +57,23 @@
 - AGPL-licensed open-source core.
 
 
-## Supported forms include:
+## Forms and editions
 
-- DS-160: Nonimmigrant Visa Application
-- AR-11: Alien’s Change of Address Card.
-- G-1145: E-Notification of Application/Petition Acceptance.
-- I-90: Green Card Renewal/Replacement Package.
-- I-129-F: K-1 Visa Petition Package.
-- I-130: Immigrant Visa Petition Package.
-- I-130-A: Supplemental Information for Spouse Beneficiary.
-- I-131: Travel Document Package.
-- I-131-A: Carrier Documentation Package.
-- I-134: Nonimmigrant Support Package.
-- I-485: Adjustment of Status Package.
-- I-751: Removal of Conditions Petition Package.
-- I-765: Employment Authorization Package.
-- I-821-D: DACA Application Package.
-- I-864: Affidavit of Support Package.
-- I-864-A: Contract Between Sponsor and Household Member.
-- N-400: Naturalization Package.
-- N-565: Citizenship Document Replacement Package.
+USCIS rejects forms filed on an outdated edition. This table was checked against uscis.gov on December 25, 2026.
+
+| Form | Edition included | Can you file it? |
+| --- | --- | --- |
+| DS-160 | Online form | Yes. Fills the CEAC website through a bookmarklet |
+| AR-11 | 11/02/22 | Yes |
+| G-1145 | 09/26/14 | Yes |
+| I-90 | 01/20/25 | Yes |
+| I-130 | 04/01/24 | Yes. A new edition has been proposed |
+| I-765 | 08/21/25 | Yes |
+| N-400 | 01/20/25 | Until January 18, 2027. After that, only 01/30/26 |
+| I-485 | 01/20/25 | **No.** Only 09/18/26 since September 18, 2026 |
+| I-864 | 10/17/24 | **No.** Only 08/24/26 since October 1, 2026 |
+
+The app shows these limits on every page of the form and stamps rejected editions "NOT FOR FILING". The dates live in [`assets/js/form-editions.js`](assets/js/form-editions.js), with instructions for updating them.
 
 ## Fillvisa.com
 
@@ -91,31 +88,51 @@ The hosted app features:
 - DS-160 bookmarklet to help autofill the official CEAC website.
 - Family-based immigration form workflows.
 - USCIS official PDF output for supported PDF-based forms.
-- No offline mode in the open-source version.
 - No account required for supported free forms.
 - Fillvisa Plus upgrade path for cloud sync, collaborators, and additional workflows.
 
 ## Quick start
 
-**Note:** Fillvisa OS is not an npm package. It is a frontend-only static project. All required HTML, CSS, JavaScript, assets, and local libraries are included in the release ZIP.
+Nothing to install or build.
 
+1. Download this repository as a ZIP and unzip it.
+2. Open `index.html` in Chrome or Edge.
 
-Download the latest release from GitHub:
+Firefox and Safari limit what pages opened from disk can save. For those, or to host the site, serve the folder with any static web server:
 
 ```bash
-https://github.com/athos2113/fillvisa-os/releases
-
-
-Then:
-1. Download the latest Fillvisa OS ZIP release.
-2. Unzip the file.
-3. Open index.html in your browser.
-
-No npm install, yarn, build step, backend, or package registry is required.
-If your browser blocks a feature when opening files directly, serve the folder with any static web server or use the hosted version at fillvisa.com.
-Installation video: ADD_VIDEO_LINK_HERE
+node tools/serve.mjs          # http://127.0.0.1:8080
+python3 -m http.server 8080   # or this
 ```
 
+Over `https://` or `localhost`, a form you have opened once keeps working without a connection.
+
+## Your answers
+
+- They stay in your browser. Pages where you type load nothing from other sites, and a Content Security Policy stops them from sending data anywhere else.
+- **Your saved answers** (`my-data.html`) makes a backup file, optionally protected with a password (AES-256-GCM), and restores or erases everything.
+- Details typed into one form can be copied into the next one.
+
+## Development
+
+```bash
+npm ci
+npx playwright install chromium
+npm test                 # everything, about 4 minutes
+npm run check            # quick checks only, no browser
+npm run build:offline    # after changing a PDF, form-data.json or a form's pages
+```
+
+The tests answer every question on every page of all eight PDF forms, four different ways, reload each page, create the PDF, and compare what was typed with what was printed.
+
+| File | What it does |
+| --- | --- |
+| `assets/js/pdf-engine.js` | Puts answers on the official PDFs. Handles names in any alphabet, long text, continuation sheets and problem reports |
+| `assets/js/form-editions.js` | Which edition is included and whether USCIS accepts it |
+| `assets/js/form-companion.js` | Saving, problem lists and reuse on every form page |
+| `assets/js/answer-reuse.js` | Which boxes mean the same thing on different forms |
+| `assets/js/data-vault.js` | Backup, restore and erase |
+| `sw.js`, `tools/build-offline.mjs` | Offline use |
 
 ## Contributing
 

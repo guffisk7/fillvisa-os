@@ -946,7 +946,7 @@ label {
 .fv-reused { outline: 2px solid #0d6efd; outline-offset: 1px; }
 .fv-save-note { margin-bottom: 1.25rem; }
 
-#fv-summary { scroll-margin-top: 96px; }
+#fv-summary, #pdfPreviewSection { scroll-margin-top: 96px; }
 #fv-summary:focus { outline: 3px solid #d64545; outline-offset: 2px; }
 #fv-summary li + li { margin-top: 0.35rem; }
 

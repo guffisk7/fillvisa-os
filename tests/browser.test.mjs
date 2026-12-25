@@ -10,10 +10,11 @@ let site;
 before(async () => { site = await openSite(); });
 after(async () => { await site.close(); });
 
-test("every page opens without errors", async () => {
+test("every page opens without errors or missing files", async () => {
   const page = await site.newPage();
   await page.route(url => !url.href.startsWith(site.url), route => route.abort());
   const failures = [];
+  page.on("response", response => { if (response.status() >= 400) failures.push(`${page.url()}: missing ${response.url()}`); });
   for (const file of pages) {
     page.failures.length = 0;
     await page.goto(`${site.url}/${file}`);
@@ -58,6 +59,21 @@ test("details from one form fill only the empty boxes of another", async () => {
   assert.equal(await page.isChecked("#sex_female"), true);
   await page.goto(`${site.url}/form/n-400/bio-info.html`);
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("n400-2")).last_name), "Okafor");
+});
+
+test("checking a one-page form and previewing at once keeps the preview", async () => {
+  const page = await site.newPage();
+  await page.goto(`${site.url}/form/g-1145/form.html`);
+  await page.fill("#applicant_last_name", "Okafor");
+  await page.fill("#applicant_first_name", "Ada");
+  await page.fill("#email_address", "ada@ex.org");
+  await page.fill("#mobile_number", "2125550199");
+  await page.getByRole("button", { name: "Check this section" }).click();
+  await page.click("#generatePdfBtn");
+  await page.waitForTimeout(1500);
+  assert.equal(await page.isVisible("#pdfPreviewSection"), true);
+  assert.match(await page.getAttribute("#pdfPreviewFrame", "src"), /^blob:/);
+  assert.deepEqual(page.failures, []);
 });
 
 test("back up, erase and restore", async () => {

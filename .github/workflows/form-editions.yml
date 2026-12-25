@@ -1,0 +1,18 @@
+# USCIS changes forms with little or no notice. This fails, and so emails the
+# repository owner, when the edition dates are due for another look.
+name: Form editions
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/check-editions.mjs

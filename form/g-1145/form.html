@@ -529,6 +529,9 @@
                                  <a href="../../support.html" class="text-decoration-none text-reset">❤️ Support</a>
                               </li>
                               <li class="mb-2">
+                                 <a href="../../my-data.html" class="text-decoration-none text-reset">Your saved answers</a>
+                              </li>
+                              <li class="mb-2">
                                  <a href="../../privacy.html" class="text-decoration-none text-reset">Privacy and Data
                                     Policy</a>
                               </li>
@@ -917,6 +920,10 @@
 
       // === 7. SubmitForm ===
       function submitForm() {
+         // Save now. A pending autosave would redraw the button and hide a fresh preview.
+         clearTimeout(debounceTimer);
+         saveFormToLocalStorage();
+
          const errors = [];
 
          // Validate all fields based on config
